@@ -1,0 +1,4 @@
+/bilingualspell
+*.o
+*.so
+build//src/bilingualspell
