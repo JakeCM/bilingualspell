@@ -1,33 +1,56 @@
 #include<stdio.h>
 #include<hunspell/hunspell.h>
 #include<string.h>
+// Define a structure to hold dictionary information
+typedef struct
+{
+    const char *language;
+    const char *affPath;
+    const char *dicPath;
+    Hunhandle *handle;
+
+} Dictionary;
+
 
 int main(void)
 {
-
-        //1. Declare a Hunhandle pointer named english and spanish
-        Hunhandle * spanish;
-        Hunhandle * english;
-    
-        //2. Initialize english and spanishusing Hunspell_create()
-        //   Pass the English .aff and .dic file paths
-        english = Hunspell_create("/usr/share/hunspell/en_US.aff", "/usr/share/hunspell/en_US.dic");
-        //2.A Check whether the pointer is NULL for englis if so, pass ERROR and return -1
-        if(english == NULL)
+        //1. Declare two Dictionary structures, one for English and one for Spanish
+        Dictionary englishDict = {
+            .language = "English",
+            .affPath = "/usr/share/hunspell/en_US.aff",
+            .dicPath = "/usr/share/hunspell/en_US.dic",
+            .handle = NULL
+        };
+        Dictionary spanishDict = {
+            .language = "Spanish",
+            .affPath = "/usr/share/hunspell/es_ES.aff",
+            .dicPath = "/usr/share/hunspell/es_ES.dic",
+            .handle = NULL
+        };
+        //2. Hunhandle_create for englishDict.handle -> Dictionary class
+        englishDict.handle = Hunspell_create(
+            englishDict.affPath,
+            englishDict.dicPath
+        );
+        // 2.A Check whether the pointer is NULL for english if so, pass ERROR and return -1
+        if(englishDict.handle == NULL)
         {
-            fprintf(stderr, "Could not load the English Hunspell dictionary\n");
+            fprintf(stderr, "Could not load the %s Hunspell dictionary\n", englishDict.language);
             return -1;
         }
-        //2. Pass the Spanish .aff and .dic file paths
-        spanish = Hunspell_create("/usr/share/hunspell/es_ES.aff", "/usr/share/hunspell/es_ES.dic");
-        //2.B Check is Spanish is NULL, if so pass ERROR and return -1
-        if(spanish == NULL)
+        //2. Hunhandle_create for spanishDict.handle -> Dictionary class 
+        spanishDict.handle = Hunspell_create(
+            spanishDict.affPath,
+            spanishDict.dicPath
+        );
+        //2.B Check is Spanish is NULL, if so pass ERROR and return -1.
+        if(spanishDict.handle == NULL)
         {
-            fprintf(stderr, "Could not load the Spanish Hunspell dictionary\n");
-            Hunspell_destroy(english);
+            fprintf(stderr, "Could not load the %s Hunspell dictionary\n", spanishDict.language);
+            Hunspell_destroy(englishDict.handle);
             return -1;
         }
-
+        
         //3. Declare a character array named word with a size of 256, user input
         printf("Enter a word to check: \n");
         char word[256];
@@ -36,8 +59,8 @@ int main(void)
         if(verifyWord == NULL)
         {
             fprintf(stderr, "Could not read the input word\n");
-            Hunspell_destroy(english);
-            Hunspell_destroy(spanish);
+            Hunspell_destroy(englishDict.handle);
+            Hunspell_destroy(spanishDict.handle);
             return -1;
         }
         //   Remove the newline character from the input
@@ -45,8 +68,8 @@ int main(void)
         //4. Pass the dictionary pointer and word
         //   to Hunspell_spell().
         //   Store the returned interger
-        int returnedEnglish = Hunspell_spell(english, word);
-        int returnedSpanish = Hunspell_spell(spanish, word);
+        int returnedEnglish = Hunspell_spell(englishDict.handle, word);
+        int returnedSpanish = Hunspell_spell(spanishDict.handle, word);
         //5. If the return is nonzero, print "Correct".
         //   Otherwise, print "Incorrect".
         if(returnedEnglish || returnedSpanish)
@@ -60,7 +83,7 @@ int main(void)
 
 
         //6. Destroy the Hunspell instance
-        Hunspell_destroy(english);
-        Hunspell_destroy(spanish);
+        Hunspell_destroy(englishDict.handle);
+        Hunspell_destroy(spanishDict.handle);
         return 0;
 }
